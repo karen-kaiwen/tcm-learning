@@ -91,7 +91,7 @@ details>summary{cursor:pointer;color:var(--accent);padding:6px 0}details[open]>s
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:500;font-size:14px;border-color:var(--rule)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}
 td button.link,button.link{all:unset;cursor:pointer;color:var(--accent);text-decoration:underline;text-underline-offset:.25em;padding:4px 0}
-td button.link{font:500 18px var(--serif)}td button.link[aria-pressed=true]{color:var(--red)}
+td button.link{font:500 18px var(--serif);white-space:nowrap}td button.link[aria-pressed=true]{color:var(--red)}
 button.link:focus-visible{outline:3px solid var(--red)}
 .bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.8em;gap:10px;align-items:center;font-size:14px}.bar i{height:14px;background:var(--accent);min-width:2px}.bar b{font-weight:500}
 .note{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:6px}.note p{white-space:pre-wrap;overflow-wrap:anywhere}.note>p:not(.muted){font:18px/1.8 var(--kai)}
@@ -115,3 +115,4 @@ dialog{border:1px solid var(--line);border-top:3px double var(--accent);backgrou
 .clause{grid-template-columns:minmax(0,1fr)}.no{padding:0}.no small{display:inline}.classic{font-size:19px}.big{font-size:22px}}
 @media(max-width:480px){.cabinet{grid-template-columns:repeat(2,minmax(0,1fr))}.drawer{padding:8px 8px 9px}.drawer>span{padding:8px 9px 10px}.drawer strong{font-size:18px}.bar{grid-template-columns:minmax(0,8em) minmax(0,1fr) 3.8em}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){#sum table{min-width:560px}}
