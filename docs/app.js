@@ -167,7 +167,7 @@ function bindNotes(root, redraw) {
 
 // ── 搜尋 ─────────────────────────────────────────────
 function home() {
-  main.innerHTML = `<section class="hero"><div class="find"><h1>搜尋條文、方劑和自己的心得</h1>
+  main.innerHTML = `<section class="hero"><div class="find"><h1><span>搜尋條文、方劑</span><span>和自己的心得</span></h1>
     <input id="q" type="search" autocomplete="off" aria-label="搜尋" placeholder="輸入字詞或條號，例如：往來寒熱、桂枝湯、第 12 條" value="${esc(last.q)}">
     <div class="row"><span class="muted">試試</span>${["往來寒熱", "桂枝湯", "心下痞 嘔", "96"].map((w) => `<button class="chip" data-w="${w}">${w}</button>`).join("")}</div>
     ${scopePicker()}</div>${folio()}</section><div id="trial"></div><div id="results" class="card"></div>`;
