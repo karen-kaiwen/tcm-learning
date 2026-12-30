@@ -167,17 +167,27 @@ function bindNotes(root, redraw) {
 
 // ── 搜尋 ─────────────────────────────────────────────
 function home() {
-  main.innerHTML = `<div id="trial"></div><h1>搜尋條文、方劑和自己的心得</h1>
+  main.innerHTML = `<section class="hero"><div class="find"><h1>搜尋條文、方劑和自己的心得</h1>
     <input id="q" type="search" autocomplete="off" aria-label="搜尋" placeholder="輸入字詞或條號，例如：往來寒熱、桂枝湯、第 12 條" value="${esc(last.q)}">
     <div class="row"><span class="muted">試試</span>${["往來寒熱", "桂枝湯", "心下痞 嘔", "96"].map((w) => `<button class="chip" data-w="${w}">${w}</button>`).join("")}</div>
-    ${scopePicker()}<div id="results" class="card"></div>`;
+    ${scopePicker()}</div>${folio()}</section><div id="trial"></div><div id="results" class="card"></div>`;
   const q = $("#q");
-  const run = () => { last.q = q.value; results(q.value.trim()); };
+  // 開始搜尋就收起書頁，讓結果靠近搜尋框
+  const run = () => { last.q = q.value; $(".hero").classList.toggle("searching", !!q.value.trim()); results(q.value.trim()); };
   q.oninput = run;
   offerTrial();
   bindScope(run);
   main.querySelectorAll("[data-w]").forEach((b) => { b.onclick = () => { q.value = b.dataset.w; run(); q.focus(); }; });
   run();
+}
+// 首頁的宋版書頁：每天換一條宋本條文，直排，點了打開該條
+const hanNumber = (n) => { const d = "〇一二三四五六七八九", h = Math.floor(n / 100), t = Math.floor(n / 10) % 10, u = n % 10; return (h ? d[h] + "百" : "") + (t ? (t === 1 && !h ? "" : d[t]) + "十" : h && u ? "〇" : "") + (u ? d[u] : ""); };
+function folio() {
+  const pool = clauses.filter((c) => c.book.id === "shl" && c.no && c.mentions.length && stripNotes(c.text).length > 32 && stripNotes(c.text).length < 63 && !c.text.includes("\n"));
+  if (!pool.length) return "";
+  const now = new Date();
+  const c = pool[(Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5) * 37) % pool.length];
+  return `<a class="folio" href="#${c.key}" aria-label="今日一條：傷寒論${esc(c.label)}"><span class="leaf"><b>第${hanNumber(+c.no)}條</b>${esc(standard(stripNotes(c.text)))}</span><span class="spine"><i></i>傷寒論<em>${esc(shortTitle(c.chapter.title))}</em><i></i></span></a>`;
 }
 // 登入後，若這個瀏覽器還留著試用期間的資料，詢問要不要搬上雲端
 function offerTrial() {
@@ -242,7 +252,7 @@ function read(bookId, ci) {
   main.innerHTML = `<div class="row"><label class="grow">書<select id="book">${books.map((b) => `<option value="${b.id}"${b === book ? " selected" : ""}>${esc(standard(b.title))}</option>`).join("")}</select></label>
     <label class="grow">篇<select id="chapter">${book.chapters.map((c, i) => `<option value="${i}"${i === chapterAt ? " selected" : ""}>${esc([c.juan, standard(c.title)].filter(Boolean).join("　"))}</option>`).join("")}</select></label>
     <label class="check"><input type="checkbox" id="orig"${original ? " checked" : ""}>顯示底本原字</label></div>
-    <section class="card"><h1>${esc(show(ch.title))}</h1>${ch.note ? `<p class="muted">${esc(show(ch.note))}</p>` : ""}
+    <section class="card sheet"><h1>${esc(show(ch.title))}</h1>${ch.note ? `<p class="muted">${esc(show(ch.note))}</p>` : ""}
     <div>${list.map((c) => clauseRow(c, [], (c.formulas || []).map((n) => {
       const f = formulas.find((x) => x.book === book && x.name === n);
       const v = f.versions.find((x) => x.clause === c.id);
@@ -273,8 +283,8 @@ function clausePage(c) {
 
 // ── 方劑 ─────────────────────────────────────────────
 function formulaList() {
-  const row = (f) => `<a class="card" href="#${f.key}" style="text-decoration:none;gap:2px"><strong>${esc(f.label)}</strong><span class="muted">${books.length > 1 ? esc(short(f.book)) + "　" : ""}${esc(f.versions[0].herbs.map(([h]) => standard(h)).join("、") || "無組成")}</span></a>`;
-  main.innerHTML = `<h1>方劑（${formulas.filter(inScope).length}）</h1>${scopePicker()}<input id="fq" type="search" aria-label="篩選方劑" placeholder="輸入方名或藥名，例如：柴胡；多味藥用空格分開"><div class="three" id="flist"></div>`;
+  const row = (f) => `<a class="drawer" href="#${f.key}"><span><strong>${esc(f.label)}</strong>${books.length > 1 ? `<small>${esc(short(f.book))}</small>` : ""}<span class="muted">${esc(f.versions[0].herbs.map(([h]) => standard(h)).join("、") || "無組成")}</span></span></a>`;
+  main.innerHTML = `<h1>方劑（${formulas.filter(inScope).length}）</h1>${scopePicker()}<input id="fq" type="search" aria-label="篩選方劑" placeholder="輸入方名或藥名，例如：柴胡；多味藥用空格分開"><div class="cabinet" id="flist"></div>`;
   const draw = () => {
     const res = $("#fq").value.split(/[\s、]+/).filter(Boolean).map((w) => matcher(w));
     const list = formulas.filter(inScope).filter((f) => { const t = fold(f.name + "　" + f.versions.map((v) => v.herbs.map(([h]) => h).join("　")).join("　")); return res.every((r) => t.search(r) >= 0); });
@@ -539,7 +549,8 @@ function dataPage() {
 // ── 登入、載入、路由 ─────────────────────────────────
 function loginPage() {
   $("#nav").innerHTML = "";
-  main.innerHTML = `<form class="card" style="max-width:400px;margin:8vh auto;width:100%"><h1>蕭蕭中醫</h1><p class="muted">個人專用，請登入</p>
+  document.body.dataset.page = "login";
+  main.innerHTML = `<form class="card login"><h1>蕭蕭中醫</h1><p class="muted">個人專用，請登入</p>
     <label>電子郵件<input name="email" type="email" autocomplete="username" required></label><label>密碼<input name="password" type="password" autocomplete="current-password" required></label><button>登入</button><p class="red" role="alert"></p></form>`;
   const f = $("form", main);
   f.onsubmit = async (e) => {
@@ -571,6 +582,7 @@ function route() {
   const h = decodeURIComponent(location.hash.slice(1)) || "home";
   const [page, a, b] = h.split("-");
   const item = byKey.get(h);
+  document.body.dataset.page = item ? "item" : page;
   const tab = page === "c" ? "read" : page === "f" ? "formulas" : page;
   $("#nav").innerHTML = NAV.map(([k, t]) => `<a href="#${k}"${k === tab ? ' aria-current="page"' : ""}>${t}</a>`).join("");
   $("#nav [aria-current]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
